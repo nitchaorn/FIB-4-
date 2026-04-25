@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FIB-4 Calculator | โรงพยาบาลแปลงยาว</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Sarabun', 'Segoe UI', Arial, sans-serif;
+      background: #f3f6fb;
+      min-height: 100vh;
+      padding: 1.5rem 1rem 3rem;
+      color: #1a2233;
+    }
+    .container { max-width: 640px; margin: 0 auto; }
+
+    .hdr {
+      background: #0C447C;
+      border-radius: 14px;
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .hdr h1 { color: #fff; font-size: 20px; font-weight: 600; margin-bottom: 3px; }
+    .hdr p { color: #B5D4F4; font-size: 13px; }
+
+    .card {
+      background: #fff;
+      border: 1px solid #dde3ee;
+      border-radius: 12px;
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1rem;
+    }
+    .card-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: #6b7a99;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 1rem;
+    }
+    .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    .g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    .fg { display: flex; flex-direction: column; gap: 5px; }
+    .fg label { font-size: 13px; color: #6b7a99; }
+    .fg input {
+      height: 40px;
+      border: 1px solid #c8d0e0;
+      border-radius: 8px;
+      padding: 0 12px;
+      font-size: 15px;
+      background: #fff;
+      color: #1a2233;
+      width: 100%;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .fg input:focus { outline: none; border-color: #185FA5; box-shadow: 0 0 0 3px #dbeeff; }
+    .unit { font-size: 11px; color: #a0abc0; }
+    .formula-box {
+      background: #f3f6fb;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 12px;
+      color: #6b7a99;
+      margin-bottom: 12px;
+    }
+    .formula-box code { color: #1a2233; font-family: 'Courier New', monospace; font-size: 13px; }
+
+    .btn-row { display: flex; gap: 8px; }
+    .btn-calc {
+      flex: 2; height: 46px;
+      background: #185FA5; color: #fff;
+      border: none; border-radius: 8px;
+      font-size: 15px; font-weight: 600;
+      cursor: pointer; transition: background .15s;
+    }
+    .btn-calc:hover { background: #0C447C; }
+    .btn-clr {
+      flex: 1; height: 46px;
+      background: #f3f6fb; color: #6b7a99;
+      border: 1px solid #c8d0e0; border-radius: 8px;
+      font-size: 14px; cursor: pointer;
+    }
+    .btn-clr:hover { background: #e4eaf5; }
+
+    .btn-print {
+      width: 100%; height: 42px; margin-top: 8px;
+      background: #fff; color: #1a2233;
+      border: 1px solid #c8d0e0; border-radius: 8px;
+      font-size: 14px; font-weight: 600;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+      transition: background .15s;
+    }
+    .btn-print:hover { background: #f3f6fb; }
+    .btn-print svg { flex-shrink: 0; }
+
+    .result-box {
+      border-radius: 12px;
+      padding: 1.4rem 1.5rem;
+      margin-bottom: 1rem;
+      border: 2px solid;
+    }
+    .result-box.low  { background: #f0f9e4; border-color: #3B6D11; }
+    .result-box.mid  { background: #fff8ec; border-color: #854F0B; }
+    .result-box.high { background: #fff0f0; border-color: #A32D2D; }
+
+    .result-top { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 10px; }
+    .score-block { flex: 1; }
+    .score-label { font-size: 12px; opacity: .65; margin-bottom: 2px; }
+    .score-num { font-size: 44px; font-weight: 700; line-height: 1; margin-bottom: 4px; }
+    .low  .score-num, .low  .r-level { color: #27500A; }
+    .mid  .score-num, .mid  .r-level { color: #633806; }
+    .high .score-num, .high .r-level { color: #791F1F; }
+    .r-level { font-size: 15px; font-weight: 600; }
+    .r-stage { font-size: 13px; font-weight: 600; margin: 6px 0 4px; }
+    .low  .r-stage { color: #27500A; }
+    .mid  .r-stage { color: #633806; }
+    .high .r-stage { color: #791F1F; }
+    .r-desc { font-size: 13px; line-height: 1.7; }
+    .low  .r-desc { color: #3B6D11; }
+    .mid  .r-desc { color: #854F0B; }
+    .high .r-desc { color: #791F1F; }
+
+    .pt-info {
+      font-size: 12px; opacity: .8;
+      margin-bottom: 12px; padding-bottom: 10px;
+      border-bottom: 1px solid rgba(0,0,0,.1);
+    }
+
+    .ref-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .ref-table th {
+      text-align: left; padding: 6px 8px;
+      font-weight: 600; color: #6b7a99;
+      border-bottom: 1px solid #dde3ee;
+    }
+    .ref-table td { padding: 7px 8px; border-bottom: 1px solid #dde3ee; color: #1a2233; }
+    .badge {
+      display: inline-block; padding: 2px 10px;
+      border-radius: 100px; font-size: 12px; font-weight: 600;
+    }
+    .badge.low  { background: #C0DD97; color: #27500A; }
+    .badge.mid  { background: #FAC775; color: #633806; }
+    .badge.high { background: #F7C1C1; color: #791F1F; }
+
+    .note { font-size: 11px; color: #a0abc0; margin-top: 10px; }
+
+    @media (max-width: 480px) {
+      .g2, .g3 { grid-template-columns: 1fr 1fr; }
+      .g3 > .fg:last-child { grid-column: span 2; }
+    }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .no-print { display: none !important; }
+      .card, .result-box { border: 1px solid #ccc !important; break-inside: avoid; }
+      .hdr { background: #0C447C !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .result-box.low  { background: #f0f9e4 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .result-box.mid  { background: #fff8ec !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .result-box.high { background: #fff0f0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Header -->
+  <div class="hdr">
+    <svg width="52" height="52" viewBox="0 0 52 52" fill="none">
+      <ellipse cx="22" cy="30" rx="17" ry="13" fill="#c8503a" opacity="0.85"/>
+      <path d="M22 17 Q30 10 37 18 Q43 25 39 34 Q35 41 27 39 Q34 35 32 27 Q30 19 22 17Z" fill="#e06b52"/>
+      <path d="M8 28 Q6 22 10 19 Q14 16 18 21" stroke="#9a2f1f" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+      <path d="M28 36 Q32 40 29 44" stroke="#9a2f1f" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+      <circle cx="17" cy="30" r="2" fill="#f08070" opacity="0.6"/>
+      <circle cx="26" cy="34" r="1.5" fill="#f08070" opacity="0.5"/>
+    </svg>
+    <div style="flex:1">
+      <h1>FIB-4 Calculator</h1>
+      <p>ดัชนีประเมินพังผืดในตับ · โรงพยาบาลแปลงยาว</p>
+      <p style="color:#dbeeff;font-size:12px;margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,0.2);">
+        จัดทำโดย : นิชนารถ ปานอ่ำ พยาบาลวิชาชีพชำนาญการ<br>
+        งานผู้ป่วยนอก โรงพยาบาลแปลงยาว
+      </p>
+    </div>
+  </div>
+
+  <!-- ข้อมูลผู้ป่วย -->
+  <div class="card no-print">
+    <div class="card-title">ข้อมูลผู้ป่วย</div>
+    <div class="g2">
+      <div class="fg">
+        <label>HN (เลขที่ผู้ป่วย)</label>
+        <input type="text" id="hn" placeholder="เช่น 12345" />
+      </div>
+      <div class="fg">
+        <label>อายุ <span class="unit">(ปี)</span></label>
+        <input type="number" id="age" placeholder="เช่น 45" min="1" max="120" />
+      </div>
+    </div>
+    <div class="g2">
+      <div class="fg">
+        <label>ชื่อ</label>
+        <input type="text" id="fname" placeholder="ชื่อ" />
+      </div>
+      <div class="fg">
+        <label>นามสกุล</label>
+        <input type="text" id="lname" placeholder="นามสกุล" />
+      </div>
+    </div>
+  </div>
+
+  <!-- ผลแล็บ -->
+  <div class="card no-print">
+    <div class="card-title">ผลห้องปฏิบัติการ</div>
+    <div class="g3">
+      <div class="fg">
+        <label>AST <span class="unit">(U/L)</span></label>
+        <input type="number" id="ast" placeholder="เช่น 45" min="0" step="0.1" />
+      </div>
+      <div class="fg">
+        <label>ALT <span class="unit">(U/L)</span></label>
+        <input type="number" id="alt" placeholder="เช่น 35" min="0" step="0.1" />
+      </div>
+      <div class="fg">
+        <label>Platelet <span class="unit">(×10³/µL)</span></label>
+        <input type="number" id="plt" placeholder="เช่น 150" min="0" step="0.1" />
+      </div>
+    </div>
+    <div class="formula-box">
+      สูตร: <code>FIB-4 = อายุ × AST ÷ (Platelet × √ALT)</code>
+    </div>
+    <div class="btn-row">
+      <button class="btn-calc" onclick="calculate()">คำนวณ FIB-4</button>
+      <button class="btn-clr" onclick="clearAll()">ล้างข้อมูล</button>
+    </div>
+  </div>
+
+  <!-- ผลการคำนวณ -->
+  <div id="resultArea" style="display:none">
+
+    <div class="result-box" id="resultBox">
+      <div class="pt-info" id="ptInfo"></div>
+      <div class="result-top">
+        <div class="score-block">
+          <div class="score-label">คะแนน FIB-4</div>
+          <div class="score-num" id="scoreVal"></div>
+          <div class="r-level" id="rLevel"></div>
+        </div>
+        <div id="liverSvg"></div>
+      </div>
+      <div class="r-stage" id="rStage"></div>
+      <div class="r-desc" id="rDesc"></div>
+    </div>
+
+    <!-- ปุ่มพิมพ์ -->
+    <button class="btn-print no-print" onclick="window.print()">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <rect x="3" y="1" width="10" height="6" rx="1" stroke="currentColor" stroke-width="1.3" fill="none"/>
+        <rect x="3" y="8" width="10" height="6" rx="1" stroke="currentColor" stroke-width="1.3" fill="none"/>
+        <line x1="3" y1="7" x2="13" y2="7" stroke="currentColor" stroke-width="1.3"/>
+        <rect x="5" y="10" width="6" height="1" rx="0.5" fill="currentColor" opacity="0.5"/>
+        <rect x="5" y="12" width="4" height="1" rx="0.5" fill="currentColor" opacity="0.4"/>
+        <circle cx="11.5" cy="5" r="0.8" fill="currentColor" opacity="0.7"/>
+      </svg>
+      พิมพ์ / บันทึกผลการตรวจ (PDF)
+    </button>
+
+    <!-- ตารางอ้างอิง -->
+    <div class="card">
+      <div class="card-title">เกณฑ์การแปลผล FIB-4</div>
+      <div style="display:flex;gap:14px;margin-bottom:12px;align-items:flex-start">
+        <svg width="110" height="95" viewBox="0 0 110 95" fill="none" style="flex:0 0 110px">
+          <ellipse cx="52" cy="55" rx="34" ry="24" fill="#c8503a" opacity="0.12" stroke="#c8503a" stroke-width="0.8"/>
+          <ellipse cx="52" cy="55" rx="34" ry="24" fill="#d96045" opacity="0.3"/>
+          <path d="M52 31 Q66 24 73 36 Q80 47 75 59 Q70 69 59 68 Q66 62 64 53 Q62 42 52 31Z" fill="#c8503a" opacity="0.45"/>
+          <path d="M21 52 Q18 45 23 41 Q28 37 33 43" stroke="#9a2010" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+          <path d="M57 65 Q62 71 58 77" stroke="#9a2010" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+          <circle cx="44" cy="56" r="2.2" fill="#f08070" opacity="0.5"/>
+          <circle cx="57" cy="50" r="1.6" fill="#f08070" opacity="0.4"/>
+          <rect x="8" y="4" width="38" height="12" rx="3" fill="#C0DD97"/>
+          <text x="27" y="14" text-anchor="middle" font-size="9" fill="#27500A" font-family="sans-serif" font-weight="600">&lt;1.30 ปกติ</text>
+          <rect x="64" y="4" width="40" height="12" rx="3" fill="#FAC775"/>
+          <text x="84" y="14" text-anchor="middle" font-size="9" fill="#633806" font-family="sans-serif" font-weight="600">1.30–2.67</text>
+          <rect x="8" y="78" width="42" height="12" rx="3" fill="#F7C1C1"/>
+          <text x="29" y="88" text-anchor="middle" font-size="9" fill="#791F1F" font-family="sans-serif" font-weight="600">&gt;2.67 สูง</text>
+        </svg>
+        <table class="ref-table" style="flex:1">
+          <thead>
+            <tr><th>ค่า FIB-4</th><th>การแปลผล</th><th>คำแนะนำ</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>&lt; 1.30</strong></td>
+              <td><span class="badge low">F0–F1 น้อย</span></td>
+              <td style="font-size:12px">ติดตามตามนัด</td>
+            </tr>
+            <tr>
+              <td><strong>1.30 – 2.67</strong></td>
+              <td><span class="badge mid">F2 ไม่แน่ชัด</span></td>
+              <td style="font-size:12px">FibroScan เพิ่มเติม</td>
+            </tr>
+            <tr>
+              <td><strong>&gt; 2.67</strong></td>
+              <td><span class="badge high">F3–F4 สูง</span></td>
+              <td style="font-size:12px">ส่งปรึกษาอายุรกรรม</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">อ้างอิง: Sterling RK, et al. Hepatology 2006;43(6):1359–1365 · ใช้ร่วมกับการวินิจฉัยทางคลินิกเสมอ</p>
+    </div>
+
+  </div><!-- end resultArea -->
+
+</div><!-- end container -->
+
+<script>
+  function liverSVG(cls) {
+    const colors = {
+      low:  ['#3B6D11','#97C459','#C0DD97'],
+      mid:  ['#854F0B','#EF9F27','#FAC775'],
+      high: ['#A32D2D','#E24B4A','#F09595']
+    };
+    const c = colors[cls];
+    const fibers = cls === 'high'
+      ? `<line x1="28" y1="44" x2="70" y2="60" stroke="${c[0]}" stroke-width="1" opacity="0.35"/>
+         <line x1="38" y1="37" x2="67" y2="65" stroke="${c[0]}" stroke-width="0.8" opacity="0.28"/>
+         <circle cx="50" cy="50" r="5" fill="${c[0]}" opacity="0.28"/>`
+      : cls === 'mid'
+      ? `<line x1="33" y1="47" x2="65" y2="58" stroke="${c[0]}" stroke-width="0.8" opacity="0.3"/>
+         <circle cx="51" cy="51" r="3.5" fill="${c[0]}" opacity="0.22"/>`
+      : '';
+    return `
+      <svg width="100" height="88" viewBox="0 0 110 95" fill="none">
+        <ellipse cx="52" cy="55" rx="34" ry="24" fill="${c[0]}" opacity="0.18" stroke="${c[0]}" stroke-width="1"/>
+        <ellipse cx="52" cy="55" rx="34" ry="24" fill="${c[1]}" opacity="0.35"/>
+        <path d="M52 31 Q66 24 73 36 Q80 47 75 59 Q70 69 59 68 Q66 62 64 53 Q62 42 52 31Z" fill="${c[0]}" opacity="0.5"/>
+        <path d="M21 52 Q18 45 23 41 Q28 37 33 43" stroke="${c[0]}" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+        <path d="M57 65 Q62 71 58 77" stroke="${c[0]}" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+        <path d="M36 47 Q38 52 36 57" stroke="${c[2]}" stroke-width="1.2" fill="none" stroke-linecap="round" opacity="0.8"/>
+        <circle cx="44" cy="56" r="2.5" fill="${c[2]}" opacity="0.5"/>
+        <circle cx="57" cy="50" r="1.8" fill="${c[2]}" opacity="0.4"/>
+        ${fibers}
+      </svg>`;
+  }
+
+  function calculate() {
+    const hn    = document.getElementById('hn').value.trim();
+    const fname = document.getElementById('fname').value.trim();
+    const lname = document.getElementById('lname').value.trim();
+    const age   = parseFloat(document.getElementById('age').value);
+    const ast   = parseFloat(document.getElementById('ast').value);
+    const alt   = parseFloat(document.getElementById('alt').value);
+    const plt   = parseFloat(document.getElementById('plt').value);
+
+    if (isNaN(age) || isNaN(ast) || isNaN(alt) || isNaN(plt)) {
+      alert('กรุณากรอกข้อมูลให้ครบทุกช่อง (อายุ, AST, ALT, Platelet)');
+      return;
+    }
+    if (alt <= 0 || plt <= 0) {
+      alert('ค่า ALT และ Platelet ต้องมากกว่า 0');
+      return;
+    }
+
+    const fib4 = (age * ast) / (plt * Math.sqrt(alt));
+    const score = parseFloat(fib4.toFixed(2));
+
+    let cls, label, stage, desc;
+    if (score < 1.30) {
+      cls = 'low';
+      label = 'พังผืดในตับระดับต่ำ (F0–F1)';
+      stage = 'ระยะ F0–F1: พังผืดน้อยมาก';
+      desc  = 'ค่า FIB-4 อยู่ในระดับต่ำ บ่งชี้ว่าตับยังทำงานได้ดี มีพังผืดน้อย สามารถติดตามอาการตามนัดปกติ และดูแลสุขภาพตับด้วยการงดแอลกอฮอล์ ควบคุมน้ำหนัก';
+    } else if (score <= 2.67) {
+      cls = 'mid';
+      label = 'ผลไม่แน่ชัด — ควรตรวจเพิ่มเติม (F2)';
+      stage = 'ระยะ F2: พังผืดปานกลาง';
+      desc  = 'ค่า FIB-4 อยู่ในเขตที่ต้องตรวจเพิ่มเติม ควรพิจารณาส่ง FibroScan หรือ Liver Biopsy เพื่อยืนยันระดับพังผืดในตับให้ชัดเจน';
+    } else {
+      cls = 'high';
+      label = 'พังผืดในตับสูง — ควรส่งปรึกษาแพทย์ (F3–F4)';
+      stage = 'ระยะ F3–F4: พังผืดมาก / ตับแข็ง';
+      desc  = 'ค่า FIB-4 สูงมาก บ่งชี้ว่าอาจมีพังผืดในตับระดับรุนแรงหรือตับแข็ง ควรส่งพบอายุรแพทย์หรือแพทย์เฉพาะทางโรคตับโดยเร็ว';
+    }
+
+    document.getElementById('resultBox').className = 'result-box ' + cls;
+
+    const now = new Date();
+    const dateStr = now.toLocaleDateString('th-TH', { year: 'numeric', month: 'long', day: 'numeric' });
+    const pts = [];
+    if (hn) pts.push('HN: ' + hn);
+    if (fname || lname) pts.push('ชื่อ: ' + [fname, lname].filter(Boolean).join(' '));
+    if (!isNaN(age)) pts.push('อายุ: ' + age + ' ปี');
+    pts.push('วันที่: ' + dateStr);
+    pts.push('AST: ' + ast + ' | ALT: ' + alt + ' | Platelet: ' + plt);
+
+    document.getElementById('ptInfo').textContent = pts.join('  ·  ');
+    document.getElementById('scoreVal').textContent = score.toFixed(2);
+    document.getElementById('rLevel').textContent = label;
+    document.getElementById('rStage').textContent = stage;
+    document.getElementById('rDesc').textContent  = desc;
+    document.getElementById('liverSvg').innerHTML = liverSVG(cls);
+
+    document.getElementById('resultArea').style.display = 'block';
+    setTimeout(() => {
+      document.getElementById('resultArea').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 100);
+  }
+
+  function clearAll() {
+    ['hn','fname','lname','age','ast','alt','plt'].forEach(id => {
+      document.getElementById(id).value = '';
+    });
+    document.getElementById('resultArea').style.display = 'none';
+  }
+</script>
+</body>
+</html>
